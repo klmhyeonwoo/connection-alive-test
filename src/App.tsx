@@ -1,35 +1,59 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [todo, setTodo] = useState<{
+    completed: boolean;
+    id: number;
+    userId: number;
+    title: string;
+  }>();
+
+  const POST_API_URL = "/log";
+
+  const handleNavigate = () => {
+    fetch(POST_API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        title: "keepalive-test",
+        body: "bar",
+        userId: 1,
+      }),
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  };
+
+  const fetching = () => {
+    fetch("https://jsonplaceholder.typicode.com/todos/1")
+      .then((response) => response.json())
+      .then((json) => setTodo(json));
+  };
+
+  useEffect(() => {
+    fetching();
+
+    window.addEventListener("unload", () => {
+      const formData = new FormData();
+      formData.append("title", "foo");
+      formData.append("body", "bar");
+      formData.append("userId", "1");
+    });
+  }, []);
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
+      <div>{todo?.title}</div>
+      <div>{todo?.userId}</div>
+      <button>
+        <a href="/test" onClick={handleNavigate}>
+          Navigator.SendBeacon
         </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      </button>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
